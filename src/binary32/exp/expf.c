@@ -1,6 +1,7 @@
-/* Correctly-rounded natural exponential function for binary32 value.
+/* Correctly-rounded natural exponential function for binary32 value with internal
+   binary32 only calculations
 
-Copyright (c) 2023-2025 Alexei Sibidanov.
+Copyright (c) 2023-2025 Alexei Sibidanov <sibid@uvic.ca>
 
 This file is part of the CORE-MATH project
 (https://core-math.gitlabpages.inria.fr/).
@@ -269,7 +270,7 @@ float cr_expf(float x){
   float fh = th, tx = th*dx, fl = __builtin_fmaf(th,dx,-tx) + tl + tl*dx + th*dxl + th*p;
   float e; fh = fasttwosum(fh,tx, &e);
   fl += e;
-  float eps = 2.3e-12f;
+  float eps = 3.9e-12f;
   if(__builtin_expect(ix.u>=0xc2aeac50u, 0)){
     // subnormal case: x <= -0x1.5d58ap+6
 #ifdef CORE_MATH_SUPPORT_ERRNO
