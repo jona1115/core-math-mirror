@@ -74,18 +74,18 @@ static inline float opolyff(float xh, float xl, int n, const float c[][2], float
 
 static inline float as_ldexp(float x, i32 i){
 #ifdef __x86_64__
-  __m128i sb = _mm_set_epi32 (0, 0, 0, i<<23);
+  __m128i sb = _mm_set_epi32 (0, 0, 0, (u32)i<<23);
 #if defined(__clang__)
-    __m128 r = _mm_set_ss(x);
+  __m128 r = _mm_set_ss(x);
 #else
-    __m128 r; asm("":"=x"(r):"0"(x));
+  __m128 r; asm("":"=x"(r):"0"(x));
 #endif
-    r = (__m128)_mm_add_epi32(sb, (__m128i)r);
-    return r[0];
+  r = (__m128)_mm_add_epi32(sb, (__m128i)r);
+  return r[0];
 #else
-    b32u32_u ix = {.f = x};
-    ix.u += i<<23;
-    return ix.f;
+  b32u32_u ix = {.f = x};
+  ix.u += i<<23;
+  return ix.f;
 #endif
 }
 
