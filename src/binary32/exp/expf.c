@@ -30,6 +30,7 @@ SOFTWARE.
 #  include <errno.h>
 #endif
 #include <x86intrin.h>
+#include <fenv.h> // for feraiseexcept
 
 // Warning: clang also defines __GNUC__
 #if defined(__GNUC__) && !defined(__clang__)
@@ -104,7 +105,7 @@ static inline float as_todenormal(float x){
   return r[0];
 #else
   b32u32_u ix = {.f = x};
-  ix.u &= ~0u>>12;
+  ix.u &= ~0u>>9;
   // forces the underflow exception
   feraiseexcept (FE_UNDERFLOW);
   return ix.f;
