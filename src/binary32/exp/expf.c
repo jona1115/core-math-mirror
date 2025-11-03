@@ -266,19 +266,16 @@ DVC float cr_expf(float x){
   float fh = __builtin_fmaf(th,dx,th), fl = __builtin_fmaf(th,dx,th-fh);
   fl += __builtin_fmaf(dx,tl,tl);
   fl += (p + dxl)*th;
-  float eps = 0x1.2ep-40f*fh;
   if(__builtin_expect((unsigned)ix>=0xc2aeac50, 0)){
     // subnormal case: x <= -0x1.5d58ap+6
     float e;
     fh = fasttwosum(__int_as_float((1-ie)<<23), fh, &e);
     fl += e;
-    float ub = fh + (fl + eps), lb = fh + (fl - eps);
-    if (__builtin_expect(ub != lb, 0)) return as_expf_accurate(x);
-    fh = as_todenormal(lb);
-  } else {
-    float ub = fh + (fl + eps), lb = fh + (fl - eps);
-    if(__builtin_expect( ub != lb, 0)) return as_expf_accurate(x);
-    fh = as_ldexp(lb, ie);
+    return as_todenormal(fh + fl);
   }
+  float eps = 0x1.2ep-40f*fh;
+  float ub = fh + (fl + eps), lb = fh + (fl - eps);
+  if(__builtin_expect( ub != lb, 0)) return as_expf_accurate(x);
+  fh = as_ldexp(lb, ie);
   return fh;
 }
