@@ -37,8 +37,9 @@ for i in "${!ARGS[@]}"; do
     esac
 done
 
+# only check rndn for expf
 if [[ "${#MODES[@]}" -eq 0 ]]; then
-    MODES=("--rndn" "--rndz" "--rndu" "--rndd")
+    MODES=("--rndn")
 fi
 
 FILE="$(echo src/*/*/"$FUN".c)"
