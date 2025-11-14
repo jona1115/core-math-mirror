@@ -39,6 +39,7 @@ typedef union {float f; uint32_t u;} b32u32_u;
 # define DVCB static __attribute__((noinline))
 # define DVCFI static inline
 # define DVC 
+typedef struct {float x,y;} float2;
 
 #else
 # define DVCB __device__ __forceinline__
@@ -161,7 +162,7 @@ DVCB float as_exp_database(float x, float f){
 }
 
 // for 0 <= i < 2^7, t0[i] is a float-float approximation of 2^(i/2^7)
-DVC static const float t0[][2] = {
+DVC static const float2 t0[] = {
   {0x0p+0, 0x1p+0}, {0x1.3f6666p-25, 0x1.0163dap+0}, {-0x1.887fap-28, 0x1.02c9a4p+0},
   {0x1.0dcffp-25, 0x1.04315ep+0}, {-0x1.9d4f52p-25, 0x1.059b0ep+0}, {0x1.3bbedcp-25, 0x1.0706b2p+0},
   {-0x1.e2990ep-26, 0x1.087452p+0}, {0x1.58de7p-25, 0x1.09e3ecp+0}, {0x1.9f3122p-25, 0x1.0b5586p+0},
@@ -212,9 +213,10 @@ DVCB float as_expf_accurate(float x){
     {0x1p+0f, -0x1.40fa0cp-43f}, {0x1p-1f, 0x1.7615c6p-43f},
     {0x1.55556p-3f, -0x1.4ab53p-29f}, {0x1.55554ep-5f, 0x1.caa08cp-31f}};
   const float s = 0x1.715476p+7f;
-  float t = (__builtin_fmaf(x,s,x*0x1.4ae0cp-19f) + 0x1.8p23f) - 0x1.8p23f;
+  float t = __builtin_rintf(__builtin_fmaf(x,s,x*0x1.4ae0cp-19f));
   i32 jt = t, i0 = jt&0x7f, ie = jt>>7;
-  float th = t0[i0][1], tl = t0[i0][0];
+  float2 thl = t0[i0];
+  float th = thl.y, tl = thl.x;
   const float l2h = -0x1.62e43p-8f, l2l = 0x1.05c61p-36f, l2ll = 0x1.950d88p-61f;
   float dxh = __builtin_fmaf(l2h,t,x), dxl = __builtin_fmaf(l2l,t,0.0f), dxll = l2ll*t + __builtin_fmaf(l2l,t,-dxl);
   dxh = fasttwosum(dxh, dxl, &dxl); dxl += dxll;
@@ -257,9 +259,10 @@ DVC float cr_expf(float x){
   int ix = __float_as_int(x);
   if((ix>=0 && ix>0x42b17217) || (ix<0 && (unsigned)ix>0xc2cff1b4)) return as_expf_special(x);
   const float s = 0x1.715476p+7f;
-  float t = __builtin_fmaf(s, x, 0x1.8p+23f) - 0x1.8p+23f;
+  float t = __builtin_rintf(s*x);
   int jt = t, i0 = jt&0x7f, ie = jt>>7;
-  float th = t0[i0][1], tl = t0[i0][0];
+  float2 thl = t0[i0];
+  float th = thl.y, tl = thl.x;
   const float l2h = -0x1.62e43p-8f, l2l = 0x1.05c61p-36f;
   float tt = __builtin_fmaf(l2h,t,x), dx = __builtin_fmaf(l2l,t,tt), dxl = __builtin_fmaf(l2l,t,tt-dx);
   float p = (dx*dx)*__builtin_fmaf(dx, 0x1.55554ep-3f, 0x1.00000ap-1f);
