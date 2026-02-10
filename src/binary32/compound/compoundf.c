@@ -496,8 +496,9 @@ static float exp2_1 (double t, int bug)
   if (__builtin_expect (v.f < 0x1.00000000008e2p-126, 0))
     return -1.0f;
 
-  if (bug) printf ("k=%la err.u=0x%lx\n", k, err.u);
+  if (bug) printf ("overflow=%d k=%la err.u=0x%lx\n", fetestexcept (FE_OVERFLOW), k, err.u);
   err.u += (int64_t) k * 0x10000000000000ll; // scale the error by 2^k too
+  if (bug) printf ("overflow=%d err.u=0x%lx\n", fetestexcept (FE_OVERFLOW), err.u);
   float lb = v.f - err.f, rb = v.f + err.f;
   if (lb != rb) return -1.0f; // rounding test failed
 
