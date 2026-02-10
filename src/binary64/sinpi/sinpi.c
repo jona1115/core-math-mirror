@@ -183,13 +183,14 @@ double cr_sinpi(double x){
     double ph = 0x1.921fb54442d18p+1, pl = 0x1.1a62633145c07p-53;
     double zh, zl;
     if(__builtin_expect(__builtin_fabs(x)<0x1p-54, 0)){
-      if(__builtin_expect(__builtin_fabs(x)<0x1p-970, 0)){
+      if(__builtin_expect(__builtin_fabs(x)<0x1p-917, 0)){
 #ifdef CORE_MATH_SUPPORT_ERRNO
           /* For all rounding modes, we have underflow (before or after
              rounding) for |x| <= 0x1.45f306dc9c882p-1024. */
         if (__builtin_fabs(x) <= 0x1.45f306dc9c882p-1024)
           errno = ERANGE; // underflow
 #endif
+        // scale x to avoid spurious underflow
 	double t = x*0x1p106;
 	zh = ph*t; zl = __builtin_fma(ph, t, -zh) + pl*t;
 	double r = zh + zl, rs = r*0x1p-106, rt = rs*0x1p106;

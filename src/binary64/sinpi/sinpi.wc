@@ -56450,3 +56450,5 @@
 0x1.cp+1
 0x1.fffffffffffffp+51
 0x1.ffffffffffffdp+51
+# the following raises a spurious underflow with -rescale -53 (rndn)
+0x1.c0bf92cf9abcap-927
