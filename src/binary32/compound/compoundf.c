@@ -469,7 +469,7 @@ static const double exp2_U[][2] = {
 /* return the correct rounding of (1+x)^y, otherwise -1.0
    where t is an approximation of y*log2(1+x) with absolute error < 2^-40.680,
    assuming 0x1.7154759a0df53p-24 <= |t| <= 150 */
-static float exp2_1 (double t)
+static float exp2_1 (double t, int bug)
 {
   double k = roundeven_finite (t); // 0 <= |k| <= 150
   double r = t - k; // |r| <= 1/2, exact
@@ -496,6 +496,7 @@ static float exp2_1 (double t)
   if (__builtin_expect (v.f < 0x1.00000000008e2p-126, 0))
     return -1.0f;
 
+  if (bug) printf ("k=%la err.u=0x%lx\n", k, err.u);
   err.u += (int64_t) k * 0x10000000000000ll; // scale the error by 2^k too
   float lb = v.f - err.f, rb = v.f + err.f;
   if (lb != rb) return -1.0f; // rounding test failed
@@ -999,6 +1000,7 @@ __attribute__((noinline)) float as_compoundf_special(float x, float y){
 
 float cr_compoundf (float x, float y)
 {
+  int bug = x == 0x1.59ff68p+71f && y == 0x1.cab692p+0f;
   /* Rules from IEEE 754-2019 for compound (x, n) with n integer:
      (a) compound (x, 0) is 1 for x >= -1 or quiet NaN
      (b) compound (-1, n) is +Inf and signals the divideByZero exception for n < 0
@@ -1077,7 +1079,7 @@ float cr_compoundf (float x, float y)
   int midpoint = 0;
   int exact = is_exact_or_midpoint (x, y, &midpoint);
 
-  float res = exp2_1 (t.f);
+  float res = exp2_1 (t.f, bug);
   if (__builtin_expect (res != -1.0f, 1))
   {
     if (exact && !midpoint)
