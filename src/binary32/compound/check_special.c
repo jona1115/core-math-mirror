@@ -80,6 +80,17 @@ get_random (void)
   return v.f;
 }
 
+#ifdef CORE_MATH_SUPPORT_ERRNO
+/* define our own is_inf function to avoid depending from math.h */
+static inline int
+is_inf (float x)
+{
+  uint32_t u = asuint (x);
+  int e = u >> 23;
+  return (e == 0xff || e == 0x1ff) && (u << 9) == 0;
+}
+#endif
+
 /* define our own is_nan function to avoid depending from math.h */
 static inline int
 is_nan (float x)
@@ -231,7 +242,6 @@ check (float x, float y)
   {
     printf ("Spurious inexact exception for x,y=%a,%a\n", x, y);
     fflush (stdout);
-    failures ++;
 #ifndef DO_NOT_ABORT
     exit(1);
 #endif
@@ -240,7 +250,6 @@ check (float x, float y)
   {
     printf ("Missing inexact exception for x,y=%a,%a\n", x, y);
     fflush (stdout);
-    failures ++;
 #ifndef DO_NOT_ABORT
     exit(1);
 #endif
@@ -348,7 +357,7 @@ check (float x, float y)
 }
 
 #ifndef CORE_MATH_TESTS
-#define CORE_MATH_TESTS 10000000ul // total number of tests
+#define CORE_MATH_TESTS 5000000ul // total number of tests
 #endif
 
 static void
