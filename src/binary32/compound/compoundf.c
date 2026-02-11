@@ -1088,10 +1088,13 @@ float cr_compoundf (float x, float y)
       set_flag (flag); // restore flags
     return res;
   }
+  if (bug) printf ("1091 overflow=%d\n", fetestexcept (FE_OVERFLOW));
 
   /* we restore the flags, since exp2_1() might yield a spurious overflow,
      for example for x,y=0x1.59ff68p+71,0x1.cab692p+0 */
     set_flag (flag); // restore flags
+
+  if (bug) printf ("1097 overflow=%d\n", fetestexcept (FE_OVERFLOW));
 
   // fast path failed
   return accurate_path (x, y, exact, flag);
