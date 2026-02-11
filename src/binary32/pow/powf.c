@@ -157,7 +157,7 @@ get_flag (void)
   return _mm_getcsr ();
 #else
   fexcept_t flag;
-  fegetexceptflag (&flag, FE_INEXACT);
+  fegetexceptflag (&flag, FE_ALL_EXCEPT);
   return flag;
 #endif
 }
@@ -168,7 +168,7 @@ set_flag (FLAG_T flag)
 #if defined(__x86_64__)
   _mm_setcsr (flag);
 #else
-  fesetexceptflag (&flag, FE_INEXACT);
+  fesetexceptflag (&flag, FE_ALL_EXCEPT);
 #endif
 }
 

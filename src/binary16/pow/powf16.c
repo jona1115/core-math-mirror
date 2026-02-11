@@ -99,12 +99,12 @@ static inline uint64_t is_exact(b16u16_u x, b16u16_u y) {
 // don't use the MXCSR register since it is not affected by _Float16 operations
 static FLAG_T get_flag (void) {
   fexcept_t flag;
-  fegetexceptflag (&flag, FE_INEXACT);
+  fegetexceptflag (&flag, FE_ALL_EXCEPT);
   return flag;
 }
 
 static void set_flag (FLAG_T flag) {
-  fesetexceptflag (&flag, FE_INEXACT);
+  fesetexceptflag (&flag, FE_ALL_EXCEPT);
 }
 
 static inline double fast_pow(double x, uint64_t y) {

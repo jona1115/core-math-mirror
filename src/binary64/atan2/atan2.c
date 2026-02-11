@@ -553,9 +553,9 @@ double cr_atan2 (double y0, double x0){
       rdh = 1/dh;
     else {
       fexcept_t flag;
-      fegetexceptflag (&flag, FE_UNDERFLOW);
+      fegetexceptflag (&flag, FE_ALL_EXCEPT);
       rdh = 1/dh;
-      fesetexceptflag (&flag, FE_UNDERFLOW);
+      fesetexceptflag (&flag, FE_ALL_EXCEPT);
     }
     dl += e;
     double nh = x*t0, nl = __builtin_fma(x,t0,-nh);

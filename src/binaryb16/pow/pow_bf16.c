@@ -48,12 +48,12 @@ static const b16u16_u posinf = {.u = 0x7f80};
 // don't use the MXCSR register since it is not affected by __bf16 operations
 static fexcept_t get_flag (void) {
   fexcept_t flag;
-  fegetexceptflag (&flag, FE_INEXACT);
+  fegetexceptflag (&flag, FE_ALL_EXCEPT);
   return flag;
 }
 
 static void set_flag (fexcept_t flag) {
-  fesetexceptflag (&flag, FE_INEXACT);
+  fesetexceptflag (&flag, FE_ALL_EXCEPT);
 }
 
 static inline int isint(b16u16_u v) {

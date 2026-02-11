@@ -63,14 +63,14 @@ static FLAG_T
 get_flag (void)
 {
   fexcept_t flag;
-  fegetexceptflag (&flag, FE_INEXACT | FE_UNDERFLOW);
+  fegetexceptflag (&flag, FE_ALL_EXCEPT);
   return flag;
 }
 
 static void
 set_flag (FLAG_T flag)
 {
-  fesetexceptflag (&flag, FE_INEXACT | FE_UNDERFLOW);
+  fesetexceptflag (&flag, FE_ALL_EXCEPT);
 }
 
 static inline int is_signalingf(_Float16 x) {
